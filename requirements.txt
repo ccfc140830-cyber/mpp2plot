@@ -1,0 +1,9 @@
+# Aplicación de escritorio (ventana nativa, sin servidor). Python 3.10 a 3.13 (en Windows se recomienda 3.12).
+# Además requiere Java (JRE 11+) para MPXJ; el paquete .exe ya lo incluye.
+mpxj>=16.0
+jpype1>=1.5
+reportlab>=4.0
+pypdfium2>=4.30        # vista previa: dibuja la hoja del PDF como imagen
+pillow>=10.0
+pywebview>=5.0         # ventana; en Windows usa WebView2 (instala pythonnet automáticamente)
+install-jdk>=1.1       # opcional: permite descargar un JRE si no hay Java instalado

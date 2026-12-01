@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23143560'/%3E%3Crect x='3' y='4' width='7' height='2' fill='%235c9bd6'/%3E%3Crect x='6' y='7' width='7' height='2' fill='%235c9bd6'/%3E%3Crect x='4' y='10' width='6' height='2' fill='%23e61f1f'/%3E%3C/svg%3E">
+<title>mpp2plot · Cronograma a plot</title>
+<!--MODE-->
+<style>
+  :root{
+    --ink:#1a2433; --muted:#5b6676; --line:#d9dee6; --bg:#eef1f5; --panel:#ffffff;
+    --accent:#2e6ba8; --accent-d:#234f7e; --warn:#8a5a00; --warn-bg:#fff6e0; --err:#a11212; --err-bg:#fdeaea;
+    --r:8px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+  button,input,select{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header.top{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#14263d;color:#fff;flex:none}
+  header.top .brand{font-weight:700;letter-spacing:.2px}
+  header.top .brand span{color:#8fb9e6;font-weight:500}
+  header.top .file{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfdcec;font-size:13px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 13px;cursor:pointer}
+  .btn:hover{background:#f5f8fb}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{background:var(--accent-d)}
+  .btn.ghost{background:transparent;border-color:#4b6684;color:#e6eef8}
+  .btn.ghost:hover{background:#1f3957}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+  /* pantalla de carga */
+  #drop{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+  .dz{width:min(640px,100%);background:var(--panel);border:2px dashed #9fb3cb;border-radius:14px;padding:46px 28px;text-align:center;cursor:pointer;transition:.15s}
+  .dz:hover,.dz.over{border-color:var(--accent);background:#f6faff}
+  .dz h1{font-size:22px;margin:0 0 8px}
+  .dz p{margin:4px 0;color:var(--muted)}
+  .dz .ico{width:54px;height:54px;margin:0 auto 14px;border-radius:12px;background:#e8f1fb;display:grid;place-items:center}
+  .dz .ico svg{width:30px;height:30px;stroke:var(--accent);fill:none;stroke-width:1.8}
+  .msg{margin-top:16px;padding:10px 12px;border-radius:6px;text-align:left;font-size:13px}
+  .msg.err{background:var(--err-bg);color:var(--err)}
+  .spin{display:inline-block;width:16px;height:16px;border:2px solid #c5d3e4;border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* aplicación */
+  #app{flex:1;display:none;min-height:0}
+  #app.on{display:flex}
+  aside{width:352px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+  aside .bar{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
+  details{border-bottom:1px solid var(--line)}
+  summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--muted);font-weight:400}
+  details[open] summary::after{content:"–"}
+  .fields{padding:2px 14px 14px;display:grid;gap:9px}
+  .f{display:grid;gap:3px}
+  .f label,.f .lab{font-size:12px;color:var(--muted)}
+  .f input[type=text],.f input[type=number],.f input[type=date],.f select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:#fff}
+  .f.chk{display:flex;align-items:center;gap:8px}
+  .f.chk label{font-size:13px;color:var(--ink)}
+  .f.chk input{margin:0}
+  .f small{color:var(--muted);font-size:11.5px}
+  .f.dis{opacity:.5}
+  .f input[type=range]{width:100%}
+  .colors{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .colors .f input[type=color]{width:100%;height:30px;border:1px solid var(--line);border-radius:5px;padding:2px;background:#fff}
+  .presets{display:flex;flex-wrap:wrap;gap:6px}
+  .presets button{font-size:12px;padding:4px 9px}
+  .sub{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-top:4px}
+
+  main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .stat{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);align-items:center}
+  .stat b{color:var(--ink);font-weight:600}
+  .warns{padding:0 14px}
+  .warns .msg{margin:6px 0 0;background:var(--warn-bg);color:var(--warn)}
+  .warns .msg.err{background:var(--err-bg);color:var(--err)}
+  .view{flex:1;position:relative;min-height:0;margin:10px 14px 14px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#525659}
+  .vbar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#323639;color:#e8eaed;font-size:12.5px;flex:none}
+  .vbar button{background:#4a4e52;border:0;color:#fff;border-radius:4px;padding:3px 9px;cursor:pointer;min-width:28px}
+  .vbar button:hover{background:#5f6368}
+  .vbar button[disabled]{opacity:.4;cursor:default}
+  .vbar .sp{flex:1}
+  .vbar .lbl{min-width:84px;text-align:center}
+  .vs{flex:1;min-height:0;overflow:auto;display:flex;cursor:grab}
+  .vs.drag{cursor:grabbing}
+  .vs img{margin:auto;flex:none;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5);user-select:none;-webkit-user-drag:none}
+  .vs img[hidden]{display:none}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14263d;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none;max-width:80vw;z-index:20;align-items:center;gap:12px}
+  #toast.on{display:flex}
+  #toast.err{background:#8f1b1b}
+  #toast a{color:#9fd0ff;cursor:pointer;text-decoration:underline;white-space:nowrap}
+  .busy{position:absolute;top:10px;right:14px;background:rgba(20,38,61,.92);color:#fff;padding:6px 12px;border-radius:20px;font-size:12.5px;display:none}
+  .busy.on{display:block}
+  .busy .spin{border-color:#6b84a3;border-top-color:#fff;width:12px;height:12px}
+  @media (max-width:900px){#app.on{flex-direction:column}aside{width:100%;max-height:46vh;border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">mpp2plot <span>· cronograma a plot</span></div>
+  <div class="file" id="fileName"></div>
+  <button class="btn ghost" id="btnOther" style="display:none">Cargar otro archivo</button>
+  <button class="btn primary" id="btnDl" style="display:none" disabled>Descargar PDF</button>
+</header>
+
+<section id="drop">
+  <div>
+    <div class="dz" id="dz" tabindex="0" role="button" aria-label="Seleccionar archivo de cronograma">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+      <h1>Arrastre aquí su cronograma .mpp</h1>
+      <p>o haga clic para seleccionarlo</p>
+      <p style="font-size:12.5px">Se genera una hoja con tabla y diagrama de Gantt lista para plotear. El archivo se procesa y no se conserva.</p>
+      <div id="dzMsg"></div>
+    </div>
+    <input type="file" id="fileIn" accept=".mpp,.mpt,.xml,.mpx,.xer" hidden>
+  </div>
+</section>
+
+<div id="app">
+  <aside id="side">
+    <div class="bar">
+      <button class="btn" id="btnReset" title="Volver a los valores por defecto">Restablecer</button>
+      <button class="btn" id="btnTab" title="Abrir la vista previa en una pestaña nueva">Abrir en pestaña</button>
+    </div>
+    <div id="panels"></div>
+  </aside>
+  <main>
+    <div class="stat" id="stat" aria-live="polite"></div>
+    <div class="warns" id="warns"></div>
+    <div class="view">
+      <div class="busy" id="busy"><span class="spin"></span>Generando…</div>
+      <div class="vbar">
+        <button id="zFit" title="Ajustar a la ventana">Ajustar</button>
+        <button id="zOut" title="Alejar" aria-label="Alejar">−</button>
+        <span class="lbl" id="zLbl">—</span>
+        <button id="zIn" title="Acercar" aria-label="Acercar">+</button>
+        <button id="z100" title="Tamaño real de pantalla (96 ppp)">100 %</button>
+        <span class="sp"></span>
+        <button id="pPrev" aria-label="Hoja anterior" disabled>‹</button>
+        <span id="pLbl">Hoja 1 de 1</span>
+        <button id="pNext" aria-label="Hoja siguiente" disabled>›</button>
+      </div>
+      <div class="vs" id="vs"><img id="im" alt="Vista previa del plot" hidden draggable="false"></div>
+    </div>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const DESKTOP = !!window.__DESKTOP__;
+let DEF = null, CFG = null, META = null, SID = null, lastInfo = null;
+let rendering = false, dirty = false, timer = null, pseq = 0, pvTimer = null;
+let pageNo = 1, zoom = "fit", lastFrac = 1, curSrc = null;
+const LS = "mpp2plot.cfg.v1";
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- definición del panel ---------- */
+const PAGE_OPTS = [["B1","ISO B1 · 707 × 1000 mm"],["B0","ISO B0 · 1000 × 1414 mm"],["B2","ISO B2 · 500 × 707 mm"],
+  ["A0","ISO A0 · 841 × 1189 mm"],["A1","ISO A1 · 594 × 841 mm"],["A2","ISO A2 · 420 × 594 mm"],
+  ["A3","ISO A3 · 297 × 420 mm"],["A4","ISO A4 · 210 × 297 mm"],["custom","Personalizado…"]];
+const SECTIONS = [
+ {title:"Hoja", open:true, fields:[
+  {k:"page", t:"select", l:"Tamaño de hoja", o:PAGE_OPTS},
+  {k:"page_w", t:"num", l:"Ancho (mm)", min:100, max:5000, step:1, show:c=>c.page==="custom"},
+  {k:"page_h", t:"num", l:"Alto (mm)", min:100, max:5000, step:1, show:c=>c.page==="custom"},
+  {k:"orientation", t:"select", l:"Orientación", o:[["landscape","Apaisada"],["portrait","Vertical"]]},
+  {k:"layout", t:"select", l:"Distribución de filas", o:[["fit","Todo en una hoja (ajusta la altura de fila)"],["paginate","Varias hojas (altura de fila fija)"]]},
+  {k:"row_h_max", t:"num", l:"Altura máxima de fila (mm)", min:2, max:20, step:0.1, show:c=>c.layout==="fit"},
+  {k:"row_h", t:"num", l:"Altura de fila (mm)", min:2.5, max:20, step:0.1, show:c=>c.layout==="paginate"},
+  {k:"margin", t:"num", l:"Margen (mm)", min:3, max:60, step:1, ph:"auto", nullable:true},
+  {k:"frame", t:"chk", l:"Marco de la hoja"},
+ ]},
+ {title:"Encabezado y pie", fields:[
+  {k:"show_title_block", t:"chk", l:"Mostrar encabezado"},
+  {k:"title", t:"text", l:"Título", ph:"Automático (nombre del archivo)", show:c=>c.show_title_block},
+  {k:"subtitle", t:"text", l:"Subtítulo", ph:"Automático", show:c=>c.show_title_block},
+  {k:"show_info", t:"chk", l:"Inicio, fin, duración y n.º de tareas", show:c=>c.show_title_block},
+  {k:"show_calendar", t:"chk", l:"Calendario laboral", show:c=>c.show_title_block},
+  {k:"show_legend", t:"chk", l:"Leyenda"},
+  {k:"show_footer", t:"chk", l:"Pie con hoja, fuente y fecha"},
+  {k:"show_print_date", t:"chk", l:"Fecha de impresión", show:c=>c.show_footer},
+  {k:"footer_note", t:"text", l:"Nota al pie (reemplaza la nota de tipos de vínculo)", ph:"Opcional"},
+ ]},
+ {title:"Tabla", fields:[
+  {k:"cols.id", t:"chk", l:"Id"},{k:"cols.wbs", t:"chk", l:"EDT (WBS)"},{k:"cols.duration", t:"chk", l:"Duración"},
+  {k:"cols.start", t:"chk", l:"Comienzo"},{k:"cols.finish", t:"chk", l:"Fin"},{k:"cols.pred", t:"chk", l:"Predecesoras"},
+  {k:"cols.pct", t:"chk", l:"% completado"},{k:"cols.res", t:"chk", l:"Recursos", need:"has_resources"},
+  {k:"date_fmt", t:"select", l:"Formato de fecha", o:[["project","mié 05/08/26 (como Project)"],["dmy4","05/08/2026"],["dmy_mon","05-ago-26"]]},
+  {k:"max_level", t:"level", l:"Mostrar hasta el nivel de esquema"},
+  {k:"show_project_summary", t:"chk", l:"Tarea resumen del proyecto (fila 0)", need:"has_root"},
+  {k:"font_scale", t:"range", l:"Tamaño de texto", min:0.6, max:1.8, step:0.05},
+ ]},
+ {title:"Escala de tiempo", fields:[
+  {k:"timescale", t:"select", l:"Escala", o:[["weeks","Meses y semanas"],["days","Semanas y días"],["months","Años y meses"]]},
+  {k:"range_mode", t:"select", l:"Rango", o:[["auto","Automático (todo el cronograma)"],["custom","Personalizado"]]},
+  {k:"range_start", t:"date", l:"Desde", show:c=>c.range_mode==="custom"},
+  {k:"range_end", t:"date", l:"Hasta", show:c=>c.range_mode==="custom"},
+  {k:"show_week_grid", t:"chk", l:"Cuadrícula fina (semanas o días)"},
+  {k:"show_row_lines", t:"chk", l:"Líneas entre filas"},
+  {k:"shade_nonworking", t:"chk", l:"Sombrear días no laborables"},
+  {k:"today_line", t:"chk", l:"Línea de fecha"},
+  {k:"today_date", t:"date", l:"Fecha de la línea (vacío = hoy)", show:c=>c.today_line},
+ ]},
+ {title:"Barras y vínculos", fields:[
+  {k:"show_links", t:"chk", l:"Vínculos entre tareas"},
+  {k:"highlight_critical", t:"chk", l:"Resaltar tareas críticas"},
+  {k:"show_progress", t:"chk", l:"Avance dentro de la barra", need:"has_progress"},
+  {k:"show_baseline", t:"chk", l:"Línea base (barra gris inferior)", need:"has_baseline"},
+  {k:"bar_label", t:"select", l:"Rótulo junto a la barra", o:[["none","Ninguno"],["resources","Recursos"],["name","Nombre de la tarea"]]},
+ ]},
+ {title:"Colores", fields:[
+  {t:"presets"},
+  {k:"colors.task", t:"color", l:"Tarea"},{k:"colors.critical", t:"color", l:"Tarea crítica"},
+  {k:"colors.summary", t:"color", l:"Resumen e hitos"},{k:"colors.link", t:"color", l:"Vínculo"},
+  {k:"colors.link_critical", t:"color", l:"Vínculo crítico"},
+ ], grid:true},
+];
+const PRESETS = {
+  "Project clásico": {task:"#5C9BD6",critical:"#E61F1F",summary:"#000000",link:"#000000",link_critical:"#D90000"},
+  "Escala de grises": {task:"#A0A0A0",critical:"#3A3A3A",summary:"#000000",link:"#000000",link_critical:"#000000"},
+  "Alto contraste": {task:"#1F4E9E",critical:"#D10000",summary:"#000000",link:"#000000",link_critical:"#D10000"},
+};
+
+/* ---------- utilidades de configuración ---------- */
+const getp = (o,p) => p.split(".").reduce((a,k)=>a?.[k], o);
+const setp = (o,p,v) => { const ks=p.split("."); const last=ks.pop(); ks.reduce((a,k)=>a[k],o)[last]=v; };
+const clone = o => JSON.parse(JSON.stringify(o));
+function merge(base, over){ for(const k in over){ if(over[k]&&typeof over[k]==="object"&&!Array.isArray(over[k])&&base[k]) merge(base[k],over[k]); else base[k]=over[k]; } return base; }
+
+/* ---------- panel ---------- */
+const ctrls = [];   // {f, el, row}
+function buildPanels(){
+  const root = $("#panels"); root.innerHTML = ""; ctrls.length = 0;
+  SECTIONS.forEach(sec => {
+    const d = document.createElement("details"); if(sec.open) d.open = true;
+    d.innerHTML = `<summary>${sec.title}</summary>`;
+    const box = document.createElement("div"); box.className = "fields" + (sec.grid?" colors":"");
+    sec.fields.forEach(f => {
+      if(f.t === "presets"){
+        const w = document.createElement("div"); w.className="presets"; w.style.gridColumn="1/-1";
+        Object.keys(PRESETS).forEach(n => { const b=document.createElement("button"); b.className="btn"; b.textContent=n; b.type="button";
+          b.onclick=()=>{ Object.assign(CFG.colors, PRESETS[n]); syncControls(); changed(); }; w.appendChild(b); });
+        box.appendChild(w); return;
+      }
+      const row = document.createElement("div"); row.className = "f" + (f.t==="chk"?" chk":"");
+      const id = "c_" + f.k.replace(/\W/g,"_");
+      let inp;
+      if(f.t==="select"||f.t==="level"){ inp=document.createElement("select"); if(f.o) f.o.forEach(([v,t])=>inp.add(new Option(t,v))); }
+      else { inp=document.createElement("input");
+        inp.type = f.t==="num"?"number": f.t==="chk"?"checkbox": f.t==="range"?"range": f.t==="color"?"color": f.t==="date"?"date":"text";
+        if(f.min!==undefined) inp.min=f.min; if(f.max!==undefined) inp.max=f.max; if(f.step) inp.step=f.step; if(f.ph) inp.placeholder=f.ph; }
+      inp.id = id;
+      const lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = f.l;
+      if(f.t==="chk"){ row.append(inp, lab); } else { row.append(lab, inp); }
+      if(f.t==="range"){ const o=document.createElement("small"); o.id=id+"_o"; row.appendChild(o); }
+      if(f.need){ const s=document.createElement("small"); s.className="needmsg"; row.appendChild(s); }
+      const ev = (f.t==="text"||f.t==="num"||f.t==="range") ? "input" : "change";
+      inp.addEventListener(ev, () => {
+        let v;
+        if(f.t==="chk") v = inp.checked;
+        else if(f.t==="num") v = inp.value==="" ? (f.nullable?null:getp(DEF,f.k)) : parseFloat(inp.value);
+        else if(f.t==="range") v = parseFloat(inp.value);
+        else if(f.t==="level") v = parseInt(inp.value,10);
+        else v = inp.value;
+        setp(CFG, f.k, v); changed(); refreshVisibility();
+      });
+      box.appendChild(row); ctrls.push({f, el:inp, row});
+    });
+    d.appendChild(box); root.appendChild(d);
+  });
+}
+function syncControls(){
+  ctrls.forEach(({f,el}) => {
+    const v = getp(CFG, f.k);
+    if(f.t==="chk") el.checked = !!v; else el.value = (v===null||v===undefined) ? "" : v;
+    if(f.t==="range"){ const o=document.getElementById(el.id+"_o"); if(o) o.textContent = Math.round(v*100)+" %"; }
+  });
+  refreshVisibility();
+}
+function refreshLevels(){
+  const el = ctrls.find(c=>c.f.t==="level")?.el; if(!el||!META) return;
+  el.innerHTML=""; el.add(new Option("Todos",0));
+  for(let i=1;i<=META.max_level;i++) el.add(new Option("Nivel "+i,i));
+  el.value = CFG.max_level>META.max_level ? 0 : CFG.max_level;
+}
+function refreshVisibility(){
+  ctrls.forEach(({f,el,row}) => {
+    row.style.display = (f.show && !f.show(CFG)) ? "none" : "";
+    if(f.need && META){ const ok = !!META[f.need]; el.disabled = !ok; row.classList.toggle("dis", !ok);
+      const m=row.querySelector(".needmsg"); if(m) m.textContent = ok ? "" : "El archivo no tiene datos para esta opción."; }
+  });
+  const o = document.getElementById("c_font_scale_o"); if(o) o.textContent = Math.round(CFG.font_scale*100)+" %";
+}
+
+
+/* ---------- puente con el motor: escritorio (js_api de Python) o web (fetch) ---------- */
+const fileIn = $("#fileIn");
+const B = DESKTOP ? {
+  async call(name, ...a){
+    const r = await window.pywebview.api[name](...a);
+    if(!r || r.ok === false) throw new Error((r && r.error) || "Error desconocido");
+    return r;
+  },
+  defaults(){ return this.call("defaults").then(r => r.defaults); },
+  getSettings(){ return this.call("get_settings").then(r => r.settings); },
+  setSettings(c){ return this.call("set_settings", c).catch(()=>{}); },
+  choose(){ return this.call("choose_file").then(r => r.path); },
+  openPath(p){ return this.call("open_path", p).then(r => r.meta); },
+  render(c){ return this.call("render", c).then(r => r.info); },
+  preview(pg, w){ return this.call("preview", pg, w).then(r => r.src); },
+  async savePdf(){ const r = await this.call("save_pdf"); return r.cancelled ? null : r.path; },
+  openPdf(){ return this.call("open_pdf"); },
+  reveal(p){ return this.call("reveal", p); },
+} : {
+  async j(r){ const j = await r.json().catch(()=>({detail:"Respuesta no válida del servidor"})); if(!r.ok) throw new Error(j.detail || r.statusText); return j; },
+  defaults(){ return fetch("/api/defaults").then(r => this.j(r)).then(j => j.defaults); },
+  async getSettings(){ try{ const s = localStorage.getItem(LS); return s ? JSON.parse(s) : null; }catch(e){ return null; } },
+  async setSettings(c){ try{ localStorage.setItem(LS, JSON.stringify(c)); }catch(e){} },
+  async upload(file){ const fd = new FormData(); fd.append("file", file);
+    const j = await this.j(await fetch("/api/upload", {method:"POST", body:fd})); SID = j.session; return j; },
+  render(c){ return fetch("/api/render/"+SID, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(c)})
+              .then(r => this.j(r)).then(j => j.info); },
+  async preview(pg, w){ const r = await fetch(`/api/preview/${SID}?page=${pg}&w=${w}`);
+    if(!r.ok) await this.j(r); const u = URL.createObjectURL(await r.blob());
+    if(curSrc && curSrc.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(curSrc), 3000); return u; },
+  async savePdf(){ const r = await fetch("/api/pdf/"+SID); if(!r.ok) await this.j(r);
+    const base = (META.filename||"cronograma").replace(/\.[^.]+$/,"");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob());
+    a.download = `${base}_${CFG.page==="custom"?"plot":CFG.page}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); return null; },
+  async openPdf(){ const r = await fetch("/api/pdf/"+SID); if(!r.ok) await this.j(r);
+    window.open(URL.createObjectURL(await r.blob()), "_blank"); },
+  reveal(){},
+};
+
+function toast(msg, kind, action){
+  const t = $("#toast"); t.className = "on" + (kind==="err" ? " err" : "");
+  t.innerHTML = `<span>${esc(msg)}</span>`;
+  if(action){ const a = document.createElement("a"); a.textContent = action.text; a.onclick = action.fn; t.appendChild(a); }
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", kind==="err" ? 9000 : 6000);
+}
+
+/* ---------- carga ---------- */
+const dz = $("#dz");
+function showLoading(name){
+  $("#drop").style.display = ""; $("#app").classList.remove("on");
+  $("#dzMsg").innerHTML = `<div class="msg" style="background:#eef5fd;color:#234f7e"><span class="spin"></span>Leyendo ${esc(name)}… (la primera lectura tarda unos segundos)</div>`;
+}
+function onLoaded(meta){
+  META = meta; pageNo = 1; lastInfo = null;
+  $("#dzMsg").innerHTML = ""; $("#warns").innerHTML = "";
+  $("#fileName").textContent = meta.filename + "  ·  " + meta.n_tasks + " tareas";
+  $("#btnOther").style.display = ""; $("#btnDl").style.display = "";
+  $("#drop").style.display = "none"; $("#app").classList.add("on");
+  refreshLevels(); refreshVisibility(); render();
+}
+function onLoadError(e){
+  if(META){ $("#drop").style.display = "none"; $("#app").classList.add("on"); $("#dzMsg").innerHTML = "";
+    $("#warns").innerHTML = `<div class="msg err">No se pudo cargar el archivo: ${esc(e.message)}</div>`; }
+  else $("#dzMsg").innerHTML = `<div class="msg err">${esc(e.message)}</div>`;
+}
+async function loadVia(label, fn){
+  showLoading(label);
+  try{ const m = await fn(); if(m) onLoaded(m); else if(META){ $("#drop").style.display = "none"; $("#app").classList.add("on"); $("#dzMsg").innerHTML = ""; } else $("#dzMsg").innerHTML = ""; }
+  catch(e){ onLoadError(e); }
+}
+function pickFile(){
+  if(DESKTOP){ B.choose().then(p => { if(p) openPath(p); }).catch(onLoadError); }   // el diálogo nativo no tapa la pantalla actual
+  else { fileIn.value = ""; fileIn.click(); }
+}
+async function openPath(p){                       // la llama Python al soltar un archivo sobre la ventana
+  const name = String(p).split(/[\\/]/).pop();
+  await loadVia(name, () => B.openPath(p));
+}
+window.App = { openPath };
+
+dz.addEventListener("click", pickFile);
+dz.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pickFile(); } });
+$("#btnOther").onclick = pickFile;
+fileIn.addEventListener("change", () => { const f = fileIn.files[0]; if(f) loadVia(f.name, async () => B.upload(f)); });
+["dragenter","dragover"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+document.addEventListener("drop", e => {          // en escritorio, Python recibe la ruta real; aquí solo se evita que la ventana navegue
+  if(DESKTOP) return;
+  const f = e.dataTransfer?.files?.[0]; if(f) loadVia(f.name, async () => B.upload(f));
+});
+
+/* ---------- generación y vista previa ---------- */
+function changed(){ B.setSettings(CFG); clearTimeout(timer); timer = setTimeout(render, 450); }
+async function render(){
+  if(!META) return;
+  if(rendering){ dirty = true; return; }          // una sola generación en curso; la última configuración gana
+  rendering = true; dirty = false; $("#busy").classList.add("on");
+  try{
+    const info = await B.render(CFG);
+    lastInfo = info; pageNo = Math.min(pageNo, info.pages);
+    showStat(info); $("#btnDl").disabled = false;
+    if(!dirty) await loadPreview();
+  }catch(e){
+    $("#warns").innerHTML = `<div class="msg err">${esc(e.message)}</div>`;
+  }finally{
+    rendering = false;
+    if(dirty) render(); else $("#busy").classList.remove("on");
+  }
+}
+function showStat(i){
+  const f = n => String(n).replace(".", ",");
+  $("#stat").innerHTML =
+    `<span>Hoja <b>${f(i.page_mm[0])} × ${f(i.page_mm[1])} mm</b></span>` +
+    `<span><b>${i.rows}</b> filas · <b>${f(i.row_h)} mm</b> por fila · texto <b>${f(i.font_pt)} pt</b></span>` +
+    `<span>Escala <b>${f(i.mm_per_day)} mm/día</b></span><span><b>${i.pages}</b> ${i.pages===1?"hoja":"hojas"}</span>`;
+  $("#warns").innerHTML = (i.warnings||[]).map(w=>`<div class="msg">${esc(w)}</div>`).join("");
+}
+
+/* ---------- visor: la imagen la genera Python (PNG de la hoja), sin motor de PDF en el navegador ---------- */
+const vs = $("#vs"), im = $("#im");
+const MAX_W = DESKTOP ? 6000 : 9000;               // ancho máximo del PNG pedido (el puente de la ventana lo envía como texto base64)
+function layoutImg(){
+  if(!lastInfo) return null;
+  const [pw, ph] = lastInfo.page_mm, real = 96/25.4;                  // px de pantalla por mm al 100 %
+  const box = vs.getBoundingClientRect();
+  const frac = zoom === "fit" ? Math.max(0.02, Math.min((box.width-28)/(pw*real), (box.height-28)/(ph*real))) : zoom;
+  lastFrac = frac;
+  const w = pw*real*frac, h = ph*real*frac;
+  im.style.width = w+"px"; im.style.height = h+"px";
+  $("#zLbl").textContent = (zoom==="fit" ? "Ajustar · " : "") + Math.round(frac*100) + " %";
+  $("#pLbl").textContent = `Hoja ${pageNo} de ${lastInfo.pages}`;
+  $("#pPrev").disabled = pageNo<=1; $("#pNext").disabled = pageNo>=lastInfo.pages;
+  return w;
+}
+async function loadPreview(){
+  if(!lastInfo) return;
+  const cssW = layoutImg(); const seq = ++pseq;
+  const w = Math.min(Math.round(cssW * (window.devicePixelRatio||1)), MAX_W);
+  try{
+    const src = await B.preview(pageNo, w);
+    if(seq !== pseq){ if(src.startsWith("blob:")) URL.revokeObjectURL(src); return; }
+    curSrc = src; im.src = src; im.hidden = false;
+  }catch(e){
+    if(seq === pseq) $("#warns").innerHTML = `<div class="msg err">Vista previa: ${esc(e.message)}</div>`;
+  }
+}
+function relayout(){ layoutImg(); clearTimeout(pvTimer); pvTimer = setTimeout(loadPreview, 220); }   // escala la imagen al instante y pide una nítida
+const maxZoom = () => lastInfo ? Math.min(2, MAX_W/(lastInfo.page_mm[0]*96/25.4)) : 1;   // más detalle: «Abrir PDF»
+const stepZoom = f => { zoom = Math.min(Math.max(lastFrac*f, 0.02), maxZoom()); relayout(); };
+$("#zFit").onclick = () => { zoom = "fit"; relayout(); };
+$("#zIn").onclick = () => stepZoom(1.25);
+$("#zOut").onclick = () => stepZoom(0.8);
+$("#z100").onclick = () => { zoom = 1; relayout(); };
+$("#pPrev").onclick = () => { if(pageNo>1){ pageNo--; loadPreview(); vs.scrollTo(0,0); } };
+$("#pNext").onclick = () => { if(lastInfo && pageNo<lastInfo.pages){ pageNo++; loadPreview(); vs.scrollTo(0,0); } };
+vs.addEventListener("wheel", e => { if(e.ctrlKey){ e.preventDefault(); stepZoom(e.deltaY<0 ? 1.12 : 1/1.12); } }, {passive:false});
+let drag = null;
+vs.addEventListener("mousedown", e => { drag = {x:e.clientX, y:e.clientY, l:vs.scrollLeft, t:vs.scrollTop}; vs.classList.add("drag"); });
+window.addEventListener("mousemove", e => { if(drag){ vs.scrollLeft = drag.l-(e.clientX-drag.x); vs.scrollTop = drag.t-(e.clientY-drag.y); } });
+window.addEventListener("mouseup", () => { drag = null; vs.classList.remove("drag"); });
+let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => zoom==="fit" && relayout(), 200); });
+
+/* ---------- acciones ---------- */
+$("#btnDl").onclick = async () => {
+  try{
+    const p = await B.savePdf();
+    if(p) toast("PDF guardado: " + p, "", {text:"Mostrar en carpeta", fn:() => B.reveal(p)});
+  }catch(e){ toast(e.message, "err"); }
+};
+$("#btnTab").onclick = async () => { try{ await B.openPdf(); }catch(e){ toast(e.message, "err"); } };
+$("#btnReset").onclick = () => { CFG = clone(DEF); syncControls(); refreshLevels(); changed(); };
+
+/* ---------- arranque ---------- */
+async function init(){
+  if(DESKTOP){
+    $("#btnDl").textContent = "Guardar PDF…";
+    $("#btnTab").textContent = "Abrir PDF";
+    $("#btnTab").title = "Abrir el PDF con el visor predeterminado de Windows";
+    $("#btnOther").textContent = "Abrir otro archivo…";
+  }
+  try{ DEF = await B.defaults(); }
+  catch(e){ $("#dzMsg").innerHTML = `<div class="msg err">No se pudo iniciar el motor: ${esc(e.message)}</div>`; return; }
+  let saved = null; try{ saved = await B.getSettings(); }catch(e){}
+  CFG = merge(clone(DEF), saved || {});
+  buildPanels(); syncControls();
+}
+if(DESKTOP && !(window.pywebview && window.pywebview.api)) window.addEventListener("pywebviewready", init);
+else init();
+</script>
+</body>
+</html>

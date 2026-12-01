@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.venv-build/
+build/
+dist/
+*.spec.bak
+mpp2plot-win64.zip
+jre/
+jre.zip
+jre_tmp/
+# Cronogramas y salidas de ejemplo (datos del usuario; no se versionan)
+*.mpp
+*.mpt
+*.pdf
+*.png
