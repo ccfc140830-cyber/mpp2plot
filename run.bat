@@ -10,5 +10,5 @@ python desktop.py
 goto :eof
 :err
 echo.
-echo No se pudo iniciar. Verifique que Python 3.10 o superior este instalado (comando "py").
+echo No se pudo iniciar. Verifica que Python 3.10 o superior este instalado (comando "py").
 pause

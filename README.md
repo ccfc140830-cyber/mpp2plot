@@ -6,10 +6,10 @@ Es una **aplicación de escritorio**: una ventana propia, sin navegador, sin ser
 
 ## Usar el programa (Windows)
 
-1. Descomprima `mpp2plot-win64.zip` (o, si compiló usted, use la carpeta `dist\mpp2plot`; nunca la carpeta `build`) en una carpeta (por ejemplo `C:\mpp2plot`). No hay instalador ni hace falta instalar Java o Python.
-2. Abra `mpp2plot.exe`.
-3. Arrastre el `.mpp` a la ventana, o haga clic para elegirlo.
-4. Ajuste las opciones; la vista previa se actualiza sola. **Guardar PDF…** abre el diálogo de Windows para elegir dónde guardarlo; **Abrir PDF** lo abre con el visor predeterminado (para ver más detalle del que da la vista previa). Imprima al 100 %, sin «ajustar a página».
+1. Descomprime `mpp2plot-win64.zip` (o, si compilaste, usa la carpeta `dist\mpp2plot`; nunca la carpeta `build`) en una carpeta (por ejemplo `C:\mpp2plot`). No hay instalador ni hace falta instalar Java o Python.
+2. Abre `mpp2plot.exe`.
+3. Arrastra el `.mpp` a la ventana, o haz clic para elegirlo.
+4. Ajusta las opciones; la vista previa se actualiza sola. **Guardar PDF…** abre el diálogo de Windows para elegir dónde guardarlo; **Abrir PDF** lo abre con el visor predeterminado (para ver más detalle del que da la vista previa). Imprima al 100 %, sin «ajustar a página».
 
 Requisito del equipo: *Microsoft Edge WebView2 Runtime*, que normalmente ya viene con Windows 11 y con Windows 10 actualizado. Si falta, la ventana no abre y aparece un aviso con la indicación para instalarlo (normalmente ya está presente; no se ha verificado en todas las versiones de Windows 10).
 
@@ -19,9 +19,9 @@ Las opciones se recuerdan en `%APPDATA%\mpp2plot\settings.json`; el registro de 
 
 `build_exe.bat` (en un Windows con Python 3.10 a 3.13 e internet) crea `dist\mpp2plot\mpp2plot.exe` con PyInstaller, descarga un Java (Temurin 17, JRE) y lo deja en `dist\mpp2plot\jre`, ejecuta una autoprueba del programa empaquetado y produce `mpp2plot-win64.zip` para compartir.
 
-- Sin Python en su equipo: `.github/workflows/build-exe.yml` hace la misma compilación en GitHub Actions (*Run workflow*) y deja el zip como artefacto.
-- Si la descarga del Java falla, el script lo indica: descargue un JRE 17 (zip, Windows x64) de adoptium.net y copie su contenido en `dist\mpp2plot\jre`, o defina `JRE_URL` con otra dirección.
-- La autoprueba (`mpp2plot.exe --selftest`, informe en `%TEMP%\mpp2plot_selftest.txt`) comprueba Java, la lectura con MPXJ, el PDF, la vista previa y que los componentes de ventana (pywebview, pythonnet) cargan. No abre la ventana: abra el `.exe` una vez para confirmarlo.
+- Sin Python en tu equipo: `.github/workflows/build-exe.yml` hace la misma compilación en GitHub Actions (*Run workflow*) y deja el zip como artefacto.
+- Si la descarga del Java falla, el script lo indica: descarga un JRE 17 (zip, Windows x64) de adoptium.net y copia su contenido en `dist\mpp2plot\jre`, o define `JRE_URL` con otra dirección.
+- La autoprueba (`mpp2plot.exe --selftest`, informe en `%TEMP%\mpp2plot_selftest.txt`) comprueba Java, la lectura con MPXJ, el PDF, la vista previa y que los componentes de ventana (pywebview, pythonnet) cargan. No abre la ventana: abre el `.exe` una vez para confirmarlo.
 - Windows SmartScreen o algunos antivirus pueden avisar porque el ejecutable no está firmado; es habitual con PyInstaller.
 - Para probar el empaquetado en Linux: `build_linux_test.sh` y luego `dist/mpp2plot/mpp2plot --selftest`.
 
@@ -63,9 +63,9 @@ Requiere Python 3.10 a 3.13 y Java 11+ (JRE).
 ## Límites conocidos
 
 - Solo se ha probado con `.mpp`. También se aceptan `.mpt`, `.xml`, `.mpx` y `.xer` porque MPXJ los lee, sin pruebas.
-- Un cronograma muy largo en «todo en una hoja» deja el texto diminuto; la app avisa cuando la fila baja de 3,4 mm. Use «Varias hojas» o limite el nivel de esquema.
+- Un cronograma muy largo en «todo en una hoja» deja el texto diminuto; la app avisa cuando la fila baja de 3,4 mm. Usa «Varias hojas» o limita el nivel de esquema.
 - La paginación es solo vertical (por filas); el eje de tiempo siempre cabe en el ancho de la hoja.
-- La vista previa es una imagen (no vectorial): el zoom llega hasta unos 160 a 200 % de tamaño real; para más detalle use **Abrir PDF**.
+- La vista previa es una imagen (no vectorial): el zoom llega hasta unos 160 a 200 % de tamaño real; para más detalle usa **Abrir PDF**.
 
 ## Licencias de las dependencias
 

@@ -5,5 +5,5 @@ cd "$(dirname "$0")" || exit 1
 [ -d .venv ] || python3 -m venv .venv || exit 1
 . .venv/bin/activate
 python -m pip install -q -r requirements-web.txt || exit 1
-echo "Abra http://127.0.0.1:8000"
+echo "Abre http://127.0.0.1:8000"
 python app.py

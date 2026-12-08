@@ -68,7 +68,7 @@ def parse_file(path: Path):
         _java_env = find_java()
     if _java_env is None:
         raise CoreError("No se encontró el Java incluido (carpeta «jre» junto al programa); vuelva a descomprimir el paquete completo."
-                        if FROZEN else "No se encontró Java (JRE 11 o superior). Instálelo o use la imagen Docker.", 500)
+                        if FROZEN else "No se encontró Java (JRE 11 o superior). Instálalo o usa la imagen Docker.", 500)
     out = path.with_suffix(".json")
     err = Path(str(out) + ".err")
     cmd = ([sys.executable, "--extract", str(path), str(out)] if FROZEN
@@ -104,7 +104,7 @@ class Core:
         name = display_name or src.name
         ext = Path(name).suffix.lower()
         if ext not in ALLOWED:
-            raise CoreError(f"Formato no admitido ({ext or 'sin extensión'}). Use .mpp (o .xml, .xer, .mpx).", 415)
+            raise CoreError(f"Formato no admitido ({ext or 'sin extensión'}). Usa .mpp (o .xml, .xer, .mpx).", 415)
         if not src.is_file():
             raise CoreError("No se encontró el archivo.", 404)
         if src.stat().st_size > MAX_UPLOAD:

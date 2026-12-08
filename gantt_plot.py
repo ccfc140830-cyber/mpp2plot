@@ -227,7 +227,7 @@ def render(data, raw_cfg=None, filename=""):
         RH = min(cfg["row_h_max"], avail / n)
         rpp, npages = n, 1
         if RH < 3.4:
-            warns.append(f"Altura de fila {RH:.1f} mm: el texto queda muy pequeño. Use «Varias hojas», limite el nivel de esquema o una hoja mayor.")
+            warns.append(f"Altura de fila {RH:.1f} mm: el texto queda muy pequeño. Usa «Varias hojas», limita el nivel de esquema o una hoja mayor.")
     else:
         RH = cfg["row_h"]
         rpp = max(1, int(avail // RH))
@@ -284,7 +284,7 @@ def render(data, raw_cfg=None, filename=""):
     tbl_w = sum(widths)
     GX0, GX1 = L + tbl_w, R
     if (GX1 - GX0) < 0.35 * usable_w:
-        warns.append("El Gantt queda estrecho (< 35 % del ancho): quite columnas o use una hoja mayor.")
+        warns.append("El Gantt queda estrecho (< 35 % del ancho): quita columnas o usa una hoja mayor.")
 
     # ---- escala de tiempo
     t0 = min(t["_s"] for t in rows).date()
@@ -294,7 +294,7 @@ def render(data, raw_cfg=None, filename=""):
         if a_ and b_ and b_ > a_:
             t0, t1 = a_, b_
         else:
-            warns.append("Rango personalizado inválido (use fecha de inicio < fin); se usa el rango automático.")
+            warns.append("Rango personalizado inválido (usa fecha de inicio < fin); se usa el rango automático.")
     TS = t0 - dt.timedelta(days=t0.weekday())
     TE = t1 + dt.timedelta(days=(6 - t1.weekday()) + 1)
     ndays = (TE - TS).days

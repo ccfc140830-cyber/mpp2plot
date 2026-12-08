@@ -17,7 +17,7 @@ if exist build rmdir /s /q build
 pyinstaller --noconfirm --clean --workpath "%TEMP%\mpp2plot_pyi" mpp2plot.spec || goto :err
 
 echo [3/5] Descargando Java (Temurin 17, JRE)...
-rem Version fija de Temurin 17 con su SHA-256 (publicado por Adoptium y comprobado al fijarlo). Para actualizar: cambie URL y hash juntos.
+rem Version fija de Temurin 17 con su SHA-256 (publicado por Adoptium y comprobado al fijarlo). Para actualizar: cambia URL y hash juntos.
 if not defined JRE_URL set "JRE_URL=https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1+2/OpenJDK17U-jre_x64_windows_hotspot_17.0.21.1_2.zip" & set "JRE_SHA256=739d8f2fd286dc2736d55cc8c9260980baefd275ad48cda242335bb0f08e0795"
 if exist jre.zip del jre.zip
 if exist jre_tmp rmdir /s /q jre_tmp
@@ -42,24 +42,24 @@ powershell -NoProfile -Command "Compress-Archive -Force -Path 'dist\mpp2plot' -D
 echo.
 rmdir /s /q "%TEMP%\mpp2plot_pyi" 2>nul
 echo Listo. Aplicacion: %CD%\dist\mpp2plot\mpp2plot.exe
-echo (Abra siempre la de la carpeta dist; la carpeta build solo contiene archivos intermedios y no funciona.)
+echo (Abre siempre la de la carpeta dist; la carpeta build solo contiene archivos intermedios y no funciona.)
 echo Para compartirla: mpp2plot-win64.zip (descomprimir y abrir mpp2plot.exe).
-echo La autoprueba no abre la ventana: abra mpp2plot.exe una vez para confirmar que se ve la interfaz.
+echo La autoprueba no abre la ventana: abre mpp2plot.exe una vez para confirmar que se ve la interfaz.
 if not defined CI pause
 exit /b 0
 
 :errtest
 echo.
-echo La autoprueba del programa empaquetado fallo (codigo %ST%). Revise el informe de arriba.
-echo Si faltan componentes de ventana, instale "Microsoft Edge WebView2 Runtime" (microsoft.com/edge/webview2) y repita.
+echo La autoprueba del programa empaquetado fallo (codigo %ST%). Revisa el informe de arriba.
+echo Si faltan componentes de ventana, instala "Microsoft Edge WebView2 Runtime" (microsoft.com/edge/webview2) y repite.
 if not defined CI pause
 exit /b 1
 
 :errjre
 echo.
-echo No se pudo obtener el Java. Descargue un JRE 17 (zip, Windows x64) de https://adoptium.net, descomprimalo
-echo y copie su contenido en dist\mpp2plot\jre (debe existir dist\mpp2plot\jre\bin\java.exe).
-echo O defina JRE_URL con otra direccion de descarga y vuelva a ejecutar este archivo.
+echo No se pudo obtener el Java. Descarga un JRE 17 (zip, Windows x64) de https://adoptium.net, descomprimelo
+echo y copia su contenido en dist\mpp2plot\jre (debe existir dist\mpp2plot\jre\bin\java.exe).
+echo O define JRE_URL con otra direccion de descarga y vuelve a ejecutar este archivo.
 if not defined CI pause
 exit /b 1
 
@@ -72,6 +72,6 @@ exit /b 1
 
 :err
 echo.
-echo La compilacion fallo. Revise los mensajes anteriores (Python 3.10 a 3.13 con el comando "py" e internet).
+echo La compilacion fallo. Revisa los mensajes anteriores (Python 3.10 a 3.13 con el comando "py" e internet).
 if not defined CI pause
 exit /b 1
