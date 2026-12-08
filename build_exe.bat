@@ -17,10 +17,12 @@ if exist build rmdir /s /q build
 pyinstaller --noconfirm --clean --workpath "%TEMP%\mpp2plot_pyi" mpp2plot.spec || goto :err
 
 echo [3/5] Descargando Java (Temurin 17, JRE)...
-if not defined JRE_URL set "JRE_URL=https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jre/hotspot/normal/eclipse"
+rem Version fija de Temurin 17 con su SHA-256 (publicado por Adoptium y comprobado al fijarlo). Para actualizar: cambie URL y hash juntos.
+if not defined JRE_URL set "JRE_URL=https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1+2/OpenJDK17U-jre_x64_windows_hotspot_17.0.21.1_2.zip" & set "JRE_SHA256=739d8f2fd286dc2736d55cc8c9260980baefd275ad48cda242335bb0f08e0795"
 if exist jre.zip del jre.zip
 if exist jre_tmp rmdir /s /q jre_tmp
 powershell -NoProfile -Command "$ProgressPreference='SilentlyContinue'; Invoke-WebRequest $env:JRE_URL -OutFile jre.zip" || goto :errjre
+if defined JRE_SHA256 (powershell -NoProfile -Command "if ((Get-FileHash jre.zip -Algorithm SHA256).Hash -ne $env:JRE_SHA256) { exit 1 }" || goto :errhash) else echo AVISO: JRE_URL personalizada sin JRE_SHA256: no se verifica la integridad del Java.
 powershell -NoProfile -Command "Expand-Archive -Force jre.zip jre_tmp" || goto :err
 for /d %%D in (jre_tmp\*) do move "%%D" "dist\mpp2plot\jre" >nul
 del jre.zip
@@ -58,6 +60,13 @@ echo.
 echo No se pudo obtener el Java. Descargue un JRE 17 (zip, Windows x64) de https://adoptium.net, descomprimalo
 echo y copie su contenido en dist\mpp2plot\jre (debe existir dist\mpp2plot\jre\bin\java.exe).
 echo O defina JRE_URL con otra direccion de descarga y vuelva a ejecutar este archivo.
+if not defined CI pause
+exit /b 1
+
+:errhash
+echo.
+echo El Java descargado no coincide con el SHA-256 esperado: se descarta (puede estar corrupto o alterado).
+if exist jre.zip del jre.zip
 if not defined CI pause
 exit /b 1
 
